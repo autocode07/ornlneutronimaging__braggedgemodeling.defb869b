@@ -168,16 +168,36 @@ class XSCalculator:
         """
         compute extinction factor for given wavelength and diffraction peak
         """
-        size = self.size
-        if size == 0:
-            return 1.
-        sin_theta = wavelen / 2. / pk.d
-        sin_theta_2 = sin_theta**2
-        cos_theta_2 = 1 - sin_theta_2
-        x = size*size * (wavelen*1e-10 * pk.F*1e-15 / self.uc_vol * 1e30)**2
-        EB = 1/np.sqrt(1+x)
-        EL = (1-x/2 + x*x/4 - 5*x**3/48)*(x<=1) + (np.sqrt(2/np.pi/x) * (1-1/8./x - 3./128/x/x - 15./1024/x**3))*(x>1)
-        return EB*sin_theta_2 + EL*cos_theta_2
+        # If no size specified or size is zero, no extinction effects
+        if self.size == 0:
+            return 1.0
+    
+        # Calculate the extinction coefficient
+        # μ = (coherent_xs * |F|^2 * multiplicity) / (2 * unit_cell_volume * sin(theta))
+    
+        # Calculate sin(theta) from Bragg's law: lambda = 2*d*sin(theta)
+        # So sin(theta) = lambda / (2*d)
+        sin_theta = wavelen / (2 * pk.d)
+    
+        # Avoid division by zero and unphysical values
+        if sin_theta >= 1.0 or sin_theta <= 0:
+            return 1.0
+    
+        # Calculate extinction coefficient
+        mu = (self.coh_xs * np.abs(pk.F)**2 * pk.mult) / (2 * self.uc_vol * sin_theta)
+    
+        # Calculate mu * t (where t is the size along beam)
+        mu_t = mu * self.size / 100  # convert from fm to cm units
+    
+        # Calculate extinction factor: (1 - exp(-mu*t)) / (mu*t)
+        # For small mu*t, use Taylor expansion to avoid numerical issues
+        if np.any(mu_t < 1e-6):
+            # For very small mu*t, extinction factor ≈ 1 - mu*t/2
+            extinction_factor = 1.0 - mu_t/2
+        else:
+            extinction_factor = (1.0 - np.exp(-mu_t)) / mu_t
+    
+        return extinction_factor
 
     def _S_inel(self, wavelen):
         Sarr = np.array([sc.S_inel_inc(wavelen, self.T)*sc.occupancy for sc in self.sctts])
