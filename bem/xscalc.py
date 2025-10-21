@@ -115,7 +115,7 @@ class XSCalculator:
             wavelength or wavelengths. unit: angstrom
         """
         sctts = self.sctts
-        Sarr = np.array([sc.S_el_inc(wavelen, self.T)*sc.occupancy for sc in sctts])
+        Sarr = np.array([sc.S_el_inc(wavelen, self.T) / sc.occupancy for sc in sctts])
         if len(Sarr.shape) == 1:
             S = np.sum(Sarr)
         else:
