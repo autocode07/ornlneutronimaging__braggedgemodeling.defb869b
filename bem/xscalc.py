@@ -159,10 +159,9 @@ class XSCalculator:
         wavelen : float, floats
             wavelength or wavelengths. unit: angstrom
         """
-        Q = 2*pi/wavelen
-        from .constants import K2V
-        v = K2V*Q
-        return self.abs_xs_at2200/v*2200
+        # Absorption cross section is proportional to 1/v, which is proportional to wavelength
+        # Reference wavelength is 1.8 angstrom (corresponding to 2200 m/s neutron velocity)
+        return self.abs_xs_at2200 * wavelen / 1.8
 
     def extinction_factor(self, wavelen, pk):
         """
