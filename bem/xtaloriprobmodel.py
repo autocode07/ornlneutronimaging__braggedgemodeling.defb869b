@@ -47,7 +47,6 @@ class MarchDollase(XtalOriProbModel):
         def __call__(self, hkl):
             if hkl in self: return self[hkl]
             for hkl1 in self:
-                div = np.array(hkl, float)/np.array(hkl1, float)
                 div = div[div==div][0]
                 if np.allclose(hkl, np.array(hkl1)*div):
                     return self[hkl1]
