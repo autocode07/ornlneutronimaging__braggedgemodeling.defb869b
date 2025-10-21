@@ -37,7 +37,7 @@ class MarchDollase(XtalOriProbModel):
     >>> md.beta[hkl] = new_beta_value
     """
 
-    class Texture(dict):
+    class Texture():
 
         def __init__(self, defaultvalue):
             self.defaultvalue = defaultvalue
